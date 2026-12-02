@@ -1,0 +1,315 @@
+generator client {
+    provider = "prisma-client-js"
+    binaryTargets = ["native", "linux-musl-arm64-openssl-3.0.x"]
+    output = "/home/ubuntu/uniforms_insights_app/nextjs_space/node_modules/.prisma/client"
+}
+
+datasource db {
+    provider = "postgresql"
+    url      = env("DATABASE_URL")
+}
+
+model Region {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  code        String   @unique
+  createdAt   DateTime @default(now())
+  colors      ColorTrend[]
+  fabrics     FabricTrend[]
+  silhouettes SilhouetteTrend[]
+}
+
+model ColorCategory {
+  id     String       @id @default(cuid())
+  name   String       @unique
+  colors ColorTrend[]
+}
+
+model ColorTrend {
+  id           String        @id @default(cuid())
+  name         String
+  hexCode      String
+  rgbCode      String
+  growthRate   Float
+  magnitude    Float
+  phase        String
+  region       Region        @relation(fields: [regionId], references: [id])
+  regionId     String
+  category     ColorCategory @relation(fields: [categoryId], references: [id])
+  categoryId   String
+  segment      String
+  createdAt    DateTime      @default(now())
+  dataPoints   ColorDataPoint[]
+}
+
+model ColorDataPoint {
+  id           String     @id @default(cuid())
+  colorTrend   ColorTrend @relation(fields: [colorTrendId], references: [id], onDelete: Cascade)
+  colorTrendId String
+  date         DateTime
+  value        Float
+  createdAt    DateTime   @default(now())
+
+  @@index([colorTrendId, date])
+}
+
+model FabricCategory {
+  id      String        @id @default(cuid())
+  name    String        @unique
+  fabrics FabricTrend[]
+}
+
+model FabricTrend {
+  id              String         @id @default(cuid())
+  name            String
+  growthRate      Float
+  magnitude       Float
+  phase           String
+  region          Region         @relation(fields: [regionId], references: [id])
+  regionId        String
+  category        FabricCategory @relation(fields: [categoryId], references: [id])
+  categoryId      String
+  segment         String
+  sustainability  Int            @default(0)
+  durability      Int            @default(0)
+  comfort         Int            @default(0)
+  innovation      Int            @default(0)
+  description     String?
+  createdAt       DateTime       @default(now())
+  dataPoints      FabricDataPoint[]
+}
+
+model FabricDataPoint {
+  id            String      @id @default(cuid())
+  fabricTrend   FabricTrend @relation(fields: [fabricTrendId], references: [id], onDelete: Cascade)
+  fabricTrendId String
+  date          DateTime
+  value         Float
+  createdAt     DateTime    @default(now())
+
+  @@index([fabricTrendId, date])
+}
+
+model Insight {
+  id          String   @id @default(cuid())
+  title       String
+  description String
+  type        String
+  priority    Int      @default(0)
+  createdAt   DateTime @default(now())
+  validUntil  DateTime?
+}
+
+// FASE 2 Models
+
+model SilhouetteCategory {
+  id          String           @id @default(cuid())
+  name        String           @unique
+  silhouettes SilhouetteTrend[]
+}
+
+model SilhouetteTrend {
+  id            String              @id @default(cuid())
+  name          String
+  type          String              // camisa, calça, blazer, vestido, jaqueta
+  growthRate    Float
+  magnitude     Float
+  phase         String
+  region        Region              @relation(fields: [regionId], references: [id])
+  regionId      String
+  category      SilhouetteCategory  @relation(fields: [categoryId], references: [id])
+  categoryId    String
+  segment       String
+  applicability String              // direct, adaptation, not_applicable
+  sectors       String[]            // saude, hospitalidade, corporativo
+  collarType    String?
+  sleeveLength  String?
+  pocketStyle   String?
+  description   String?
+  createdAt     DateTime            @default(now())
+  dataPoints    SilhouetteDataPoint[]
+}
+
+model SilhouetteDataPoint {
+  id               String          @id @default(cuid())
+  silhouetteTrend  SilhouetteTrend @relation(fields: [silhouetteTrendId], references: [id], onDelete: Cascade)
+  silhouetteTrendId String
+  date             DateTime
+  value            Float
+  createdAt        DateTime        @default(now())
+
+  @@index([silhouetteTrendId, date])
+}
+
+model Favorite {
+  id        String   @id @default(cuid())
+  itemType  String   // color, fabric, silhouette
+  itemId    String
+  createdAt DateTime @default(now())
+
+  @@unique([itemType, itemId])
+}
+
+model List {
+  id          String     @id @default(cuid())
+  name        String
+  description String?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  items       ListItem[]
+}
+
+model ListItem {
+  id        String   @id @default(cuid())
+  list      List     @relation(fields: [listId], references: [id], onDelete: Cascade)
+  listId    String
+  itemType  String   // color, fabric, silhouette
+  itemId    String
+  createdAt DateTime @default(now())
+
+  @@unique([listId, itemType, itemId])
+}
+
+// FASE 3 Models
+
+model SyncLog {
+  id           String   @id @default(cuid())
+  status       String   // success, error, running
+  startedAt    DateTime @default(now())
+  completedAt  DateTime?
+  recordsAdded Int      @default(0)
+  recordsUpdated Int    @default(0)
+  errorMessage String?
+}
+
+model Alert {
+  id            String         @id @default(cuid())
+  name          String
+  itemType      String         // color, fabric, silhouette
+  itemId        String?        // specific item or null for any
+  conditionType String         // exceeds, falls_below, phase_change
+  threshold     Float?
+  targetPhase   String?        // for phase_change condition
+  geography     String?        // specific region or null for all
+  segment       String?        // specific segment or null for all
+  active        Boolean        @default(true)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  triggers      AlertTrigger[]
+}
+
+model AlertTrigger {
+  id          String   @id @default(cuid())
+  alert       Alert    @relation(fields: [alertId], references: [id], onDelete: Cascade)
+  alertId     String
+  triggeredAt DateTime @default(now())
+  currentValue Float
+  message     String
+  read        Boolean  @default(false)
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  type      String   // alert, sync, system
+  title     String
+  message   String
+  read      Boolean  @default(false)
+  linkTo    String?  // optional link to relevant page
+  createdAt DateTime @default(now())
+}
+
+model Translation {
+  id                   String   @id @default(cuid())
+  itemType             String   // color, fabric, silhouette
+  itemId               String
+  professionalApplication String
+  adaptationNotes      String?
+  adequacy             String   // direct, adaptation, not_applicable
+  sectors              String[] // saude, hospitalidade, corporativo, varejo, industrial
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@unique([itemType, itemId])
+}
+
+model CaseStudy {
+  id          String   @id @default(cuid())
+  title       String
+  context     String
+  insightUsed String
+  result      String
+  sector      String
+  imageUrl    String?
+  featured    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+}
+
+// FASE 4 Models
+
+model Report {
+  id          String   @id @default(cuid())
+  name        String
+  type        String   // monthly, quarterly, collection, executive, custom
+  status      String   @default("pending") // pending, processing, completed, error
+  configJson  Json     // stores report configuration
+  period      String   // e.g., "2024-01" or "2024-Q1"
+  sections    String[] // selected sections
+  attributes  String[] // color, fabric, silhouette
+  regions     String[] // selected regions
+  segments    String[] // selected segments
+  notes       String?
+  filePath    String?
+  errorMsg    String?
+  createdAt   DateTime @default(now())
+  completedAt DateTime?
+}
+
+model Comment {
+  id         String   @id @default(cuid())
+  itemType   String   // color, fabric, silhouette
+  itemId     String
+  author     String   @default("Anônimo")
+  content    String
+  pinned     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  replies    CommentReply[]
+}
+
+model CommentReply {
+  id        String   @id @default(cuid())
+  comment   Comment  @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  commentId String
+  author    String   @default("Anônimo")
+  content   String
+  createdAt DateTime @default(now())
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  action    String   // create, update, delete, export, generate_report
+  entity    String   // report, comment, alert, list, favorite
+  entityId  String?
+  details   Json?
+  author    String   @default("Sistema")
+  createdAt DateTime @default(now())
+}
+
+model ExecutiveMetric {
+  id          String   @id @default(cuid())
+  period      String   // e.g., "2024-01"
+  totalTrends Int
+  risingTrends Int
+  decliningTrends Int
+  stableTrends Int
+  topColor    String?
+  topFabric   String?
+  topSilhouette String?
+  avgGrowth   Float
+  recommendations Json?
+  narrative   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([period])
+}

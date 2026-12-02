@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <rect width="256" height="256" fill="#0A7EA4"/>
+  <path d="M40 180 L80 140 L120 160 L160 100 L200 120 L216 100" stroke="#00D4FF" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="80" cy="140" r="6" fill="#00D4FF"/>
+  <circle cx="120" cy="160" r="6" fill="#00D4FF"/>
+  <circle cx="160" cy="100" r="6" fill="#00D4FF"/>
+  <circle cx="200" cy="120" r="6" fill="#00D4FF"/>
+  <text x="128" y="220" font-family="Arial, sans-serif" font-size="120" font-weight="bold" fill="#FFFFFF" text-anchor="middle">UI</text>
+</svg>
