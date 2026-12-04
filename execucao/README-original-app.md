@@ -210,7 +210,7 @@ yarn build
 
 A aplicação foi desenvolvida para uso interno (alta gestão), sem autenticação externa. O acesso é controlado pela URL de deploy.
 
-**URL de Produção:** (omitida)
+**URL de Produção:** https://uniforminsights.abacusai.app
 
 ## 📝 Licença
 

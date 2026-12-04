@@ -7,6 +7,8 @@
 > Projeto completo, **da especificação ao deploy**, planejado em **5 fases e 21 sprints** e executado de forma incremental com um agente de IA de desenvolvimento. Este repositório mostra o produto e também **como ele foi planejado e executado**.
 > Todos os dados exibidos são **fictícios** (gerados por script). A marca original foi anonimizada.
 
+**Demo ao vivo:** [uniforminsights.abacusai.app](https://uniforminsights.abacusai.app)
+
 ## Problema de negócio
 
 Uma fabricante de uniformes profissionais precisava modernizar coleções sem aumentar o risco de estoque. As decisões de cor, tecido e modelagem eram tomadas por intuição. O objetivo do produto é transformar dados de tendências de moda (fonte prevista: API Heuritech) em **decisões acionáveis** para designers, produto e diretoria: o que está em alta, onde, em qual fase do ciclo, e como traduzir isso para uniformes.

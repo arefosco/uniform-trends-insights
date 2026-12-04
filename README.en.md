@@ -7,6 +7,8 @@
 > An end-to-end project, **from spec to deploy**, planned in **5 phases and 21 sprints** and executed incrementally with an AI coding agent. This repository shows the product and also **how it was planned and delivered**.
 > All data shown is **fictitious** (script-generated). The original brand has been anonymized.
 
+**Live demo:** [uniforminsights.abacusai.app](https://uniforminsights.abacusai.app)
+
 ## Business problem
 
 A professional-uniform manufacturer needed to refresh its collections without increasing inventory risk. Decisions about color, fabric and fit were made on gut feeling. The product turns fashion-trend data (planned source: the Heuritech API) into **actionable decisions** for designers, product and leadership: what is rising, where, in which phase of the cycle, and how to translate it into uniforms.

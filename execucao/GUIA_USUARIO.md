@@ -6,7 +6,7 @@ O **Uniform Insights** é uma plataforma de inteligência de mercado que analisa
 
 ## Acessando a Plataforma
 
-**URL:** (omitida)
+**URL:** https://uniforminsights.abacusai.app
 
 ## Navegação Principal
 
